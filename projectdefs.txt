@@ -1,0 +1,97 @@
+These are the definitions as I understand them for each column.
+studentId: Identity of the student.
+MiddleSchoolId: Unimportant, will be discarded
+InferredGender:Estimated Gender of the student.
+SY ASSISTments Usage: The year the student Used ASSISTments
+AveKnow: Average student knowledge level estimated using Bayesian Knowledge 
+	Tracing (BKT).
+AveCarelessness: Average estimated student carelessness from the San
+ Pedro/Baker/Rodrigo model.
+AveCorrect: Estimation of the questions they got correct.
+NumActions: Total number of actions the student made in ASSISTments. 
+AveResBored: Average estimated tendency toward boredom.
+AveResEngCon: Average estimated engaged concentration.
+AveResConf: Avg. Estimated confusion
+AveResFrust: Avg. Estimated Frustration
+AveResOfftask: Avg. tendency to off-task.
+AveResGaming: Avg tendency to 'game the system'
+action_num: Unique identifier for this particular logged action.
+skill: Knowledge Component associated with the problem.
+problemID: Specific problem student answered.
+ProblemType: Type of question the student is answering.
+AssignmentID: Specific assignment the student is answering
+assistmentID: Instance of potentially multi-part question
+startTime: Time student began answering question (Unix time, s)
+endTime: Time student stopped answering question
+timeTaken: Time to answer a question
+Correct: Whether student got answer correct or not.
+Original: Non-scaffolding problem.
+Hint: Whether action is a hint response
+HintCount: Number of hints requested so far
+hintTotal: Total amount of hints used for the problem.
+Scaffold: Whether a problem has multiple parts.
+bottomHint: Whether a hint that nearly gives away answer was used.
+attemptCount: total problems attempted the student has taken so far.
+frlsHelpRequest: Whether the first response was a help request.
+frPast5HelpRequest: Whether the last 5 responses contained a help req.
+frPast8HelpRequest: Whether the last 8 responses contained a help req.
+stlHintUsed: Second-to-last hint, gives substantial help but not as much as
+	a bottom-out hint
+past8BottomOut: Number of the previous 8 problems on which the student
+	used a bottom-out hint.
+totalFrPercentPastWrong: Percentage of prior problems on this KC that had
+ an incorrect first response.
+totalFrPastWrongCount: Total incorrect first responses so far.
+frPast5WrongCount: Number of incorrect first responses among the previous 5.
+frPast8WrongCount: Number of incorrect first responses among the previous 8.
+totalFrTimeOnSkill:Total first-response time spent on this skill/KC across
+ problems.
+timeSinceSkill: Time since this KC was last encountered.
+frWorkingInSchool: Whether first response occurred during school hours, 7-3pm
+totalFrAttempted: Total first responses attempted so far.
+totalFrSkillOpportunities: Total first-response practice on this KC so far.
+responseIsFillIn: Whether problem is fill in rather than pre-provided answers
+responseIsChosen: Whether problem is chosen from pre-provided answers
+endsWithScaffolding: Whether problem ends with scaffolding.
+endsWithAutoScaffolding: When problem ends with auto scaffolding (?)
+frTimeTakenOnScaffolding: First response time on scaffolding problems.
+frTotalSkillOpportunitiesScaffolding: Total first-response practice 
+	opportunities involving scaffolding on this skill so far.
+totalFrSkillOpportunitiesByScaffolding: Total first response scaffolfing 
+	opportunities for this KC so far. 
+frIsHelpRequestScaffolding: Whether the first response in scaffolfing was a 
+	help request.
+timeGreater5Secprev2wrong: Indicator related to a pause longer than 5 seconds
+	after two consecutive wrong answers.
+sumRight:[UNDEFINED]
+helpAccessUnder2Sec: Whether help was accessed for under two seconds.
+timeGreater10SecAndNextActionRight: Indicator related to a long pause and 
+	subsequent correct behavior.
+consecutiveErrorsInRow: COunt of occurences of two wrong answers in a row 
+	across problems.
+sumTime3SDWhen3RowRight: [UNDEFINED]
+sumTimePerSkill: [UNDEFINED]
+totalTimeByPercentCorrectForskill: Total time spent on the KC divided by the 
+	percentage correct on that KC
+Prev5count: NA
+timeOver80: NA
+manywrong: NA
+confidence(BORED): Confidence score from the affect deterctor that the student
+	is bored.
+confidence(CONCENTRATING): Confidence student is concentrating.
+confidence(CONFUSED): Confidence student is confused.
+confidence(FRUSTRATED): Confidence student is frustrated.
+confidence(OFF TASK): Confidence score that the student is off-task.
+confidence(GAMING): Confidence that student is gaming the system.
+RES_BORED: Rescaled boredome score.
+RES_CONCENTRATING: Rescaled for concentration.
+RES_CONFUSED: Rescaled for confusion.
+RES_FRUSTRATED: Rescaled for frustration.
+RES_OFFTASK: Rescaled for offtask behaviour.
+RES_GAMING: Rescaled for gaming the system.
+Ln-1: BKT kowledge/mastery estimate at the previous time step.
+Ln: BKT knowledge/mastery estimate at the current time.
+Anything undefined will be deleted.
+
+Gaming the system: Trying to get through the activity by exploiting the 
+	software rather than honestly solving the problem.
