@@ -1,0 +1,24 @@
+[
+    {
+        "topic": "General Security Concepts",
+        "questionContent": "Which principle gives users only the permissions necessary for their work?",
+        "answers": [
+            {
+                "answerText": "Least privilege",
+                "isCorrect": true
+            },
+            {
+                "answerText": "Separation of duties",
+                "isCorrect": false
+            },
+            {
+                "answerText": "Implicit trust",
+                "isCorrect": false
+            },
+            {
+                "answerText": "Job rotation",
+                "isCorrect": false
+            }
+        ]
+    }
+]

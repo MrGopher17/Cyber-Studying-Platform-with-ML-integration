@@ -1,0 +1,24 @@
+Why Did I choose Logistic Regression?
+	Logistic regression works well with binary classifiers, which is what
+the ASSISTments dataset had. A binary correct category. I chose Logistic 
+Regression due to familiarity from it from sklearn.linear_model library
+from the programming assignments, so it was easier to start with.
+
+What does Logistic Regression do?
+	Logistic Regression takes in a multitude of inputs, and attempts to 
+predict the accuracy of a student given their past accuracy. It retrieves
+the users previous question response (if there is no previous response, it will
+choose a random question.) It will also take into account all of the learners
+previous responses via a database. It also takes into account the time of which
+the user responded (so a question answered 6 months ago isn't weighted the same
+as a question answered 2 days ago). It takes the inputs as a sparse matrix, and then
+used scikits built in model.predict_proba function.
+
+What does predict_proba actually do?
+	It returns a probability estimate. Due to taking in multiple classes,
+it uses a softmax function to find the predicted probability of each class.
+From scikit Learn website:"Returns the probability of the sample for each class
+in the model, where classes are ordered as they are in self.classes."
+
+What does a softmax do? Converts real numbers into a probability distribution
+over probable outcomes.

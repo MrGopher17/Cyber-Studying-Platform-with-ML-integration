@@ -1,0 +1,63 @@
+const buttons = 
+document.querySelectorAll(".individual-answer");
+
+buttons.forEach(function(button) 
+	{
+	button.addEventListener("click", function() 
+		{
+		if(button.dataset.correct === "true") 
+			{
+			button.classList.add("correct");
+			}
+		else
+			{
+			button.classList.add("incorrect");
+			}
+		buttons.forEach(function(b) 
+			{
+			b.disabled=true;
+		});
+		});
+});
+async function loadQuestion() {
+	console.log("Requesting Q");
+	const response = await fetch("/api/questions/next");
+// Fetch sends an HTTP requestion to Express. Fetch returns a promise, not 
+// the actual question. Await waits for the req to finish.
+// In order to use await, need async.
+console.log("HTTP STATUS:", response.status);
+	const question = await response.json();
+//Reads JSON from backend and converts to javascript
+	console.log("Q received:", question);
+
+	document.getElementById("questionContent").textContent =question.questionContent;
+
+	const container = document.getElementById("answers-container");
+
+	container.innerHTML = "";
+
+	question.answers.forEach(function(answer) {
+		const button = document.createElement("button");
+//Creates an html button through javascript.
+		button.className = "individual-answer";
+		button.textContent = answer.answerText;
+//Sets buttons displayed  content.
+	button.addEventListener(
+
+
+	button.addEventListener("click", function() {
+		container.querySelectorAll(".individual-answer").forEach(function(b) {
+			b.classList.remove("selected");
+	});
+	button.classList.add("selected");
+	console.log("selected answer", answer.answerId);
+	});
+		container.appendChild(button);
+//Adds button to answers container.
+	});
+}
+
+
+console.log("Manually calling Question.");
+loadQuestion();
+console.log("Completed QUestion call.");

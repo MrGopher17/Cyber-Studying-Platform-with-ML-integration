@@ -27,11 +27,14 @@ from sklearn.metrics import brier_score_loss
 # data.to_csv("ClippedData1.csv")
 # ORIGINAL dataset we used, Dropping columns we will not use for the program.
 
-data = pd.read_csv("/home/rafane73/Downloads/Machine Learning/ASSISTments.csv")
+data = pd.read_csv("/home/rafane73/Downloads/Machine Learning/ASSISTments_synthetic.csv")
 data = data.sample(n=25000, random_state=42)
 data["Ln-1"] = pd.to_numeric(data["Ln-1"])
 #ln-1 is object of 'str' rather than int or float?
 #changes to float64
+data = data.sort_values(
+    ["startTime", "action_num"]
+)
 
 # Commands with pandas 
 # print(data.head()) #First five rows
@@ -107,36 +110,40 @@ historical_data = [
     "totalFrSkillOpportunities"
 ]
 
-binary = [
-    "original",
-    "scaffold",
-    "responseIsFillIn",
-    "responseIsChosen",
-    "endsWithScaffolding",
-    "endsWithAutoScaffolding",
-]
+# binary = [
+#     "original",
+#     "scaffold",
+#     "responseIsFillIn",
+#     "responseIsChosen"
+# ]
 
 categories = [
-    "skill",
-    "problemType"
+    "skill"
 ]
 
 numeric_values = [
-    "attemptCount",
-    "past8BottomOut",
     "totalFrPercentPastWrong",
     "frPast5WrongCount",
     "frPast8WrongCount",
-    "totalFrTimeOnSkill",
     "timeSinceSkill",
     "totalFrAttempted",
-    "totalFrSkillOpportunities",
-    "consecutiveErrorsInRow",
-    "Ln-1"
+    "totalFrSkillOpportunities"
 ]
 
+# possibly_future_features = [
+#     "endsWithScaffolding",
+#     "endsWithAutoScaffolding",
+#     "attemptCount",
+#     "consecutiveErrorsInRow"
+# 
+# ]
+#Version 1 was trained with these features.
+#Version 2 will be trained without them.
+# Originally Ln-1 was on this list, but it appears safe.
+#consectuiveErrorsInRow improves acc, but indicates leakage.
+
 feature_groups = (
-    numeric_values + categories + binary)
+    numeric_values + categories)
 
 required_columns = feature_groups + ["correct"]
 
@@ -148,17 +155,14 @@ y = data["correct"]
 # learner = LogisticRegression()
 # Creates the model, then learns the relationship
 # between X and Y.
+cutoff = data["startTime"].quantile(0.80)
+train_data = data[data["startTime"] < cutoff].copy()
+test_data = data[data["startTime"]>= cutoff].copy()
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.1,
-    random_state=42 # allegedly makes the split repeatable.
-)
-# this will use most data to train, and then test with some data.
-# We do this to ensure that the model actually learns instead
-# of 'memorising' answers.
-#it doesn't prevent memorising though.
+X_train = train_data[feature_groups]
+y_train = train_data["correct"]
+X_test = test_data[feature_groups]
+y_test = test_data["correct"]
 
 
 X_train_categories = X_train[categories].fillna("missing")
@@ -171,11 +175,12 @@ X_test_categories_encoded = encoder.transform(X_test_categories)
 # turns the categories into 0/1 numerics the model can understand.
 
 
-numeric_binary = numeric_values + binary
+# numeric_binary = numeric_values + binary
+#replaced all instances of numeric bninary with numeric,
+# Because i dont need any of thebinary values.
 
-
-X_train_numbi = X_train[numeric_binary].fillna(0)
-X_test_numbi = X_test[numeric_binary].fillna(0)
+X_train_numbi = X_train[numeric_values].fillna(0)
+X_test_numbi = X_test[numeric_values].fillna(0)
 
 scale = StandardScaler()
 scale.fit(X_train_numbi)
@@ -197,14 +202,94 @@ X_test_processed_scaled = hstack([
 ], format="csr")
 
 model = LogisticRegression(max_iter=1000)
+
 model.fit(X_train_processed_scaled, y_train)
+
 predictions = model.predict(X_test_processed_scaled)
 probabilities = model.predict_proba(X_test_processed_scaled)
 probability_correct = probabilities[:, 1]
+accuracy = accuracy_score(y_test, predictions)
+brier = brier_score_loss(y_test, probability_correct)
 
+import joblib
+
+model_bundle = {
+    "model": model,
+    "scaler": scale,
+    "encoder": encoder,
+    "numeric_columns": numeric_values,
+    "categorical_columns": categories
+}
+
+joblib.dump(model_bundle, "Sec_model_bundle.joblib")
+
+# print("Acc: ", accuracy)
+# print("Brier: ", brier)
+# cm = confusion_matrix(y_test, predictions)
+
+# print("Confusion Matrix:")
+# print(cm)
+
+
+# print("Model classes:", model.classes_)
+
+# print("Minimum probability:", probability_correct.min())
+# print("Maximum probability:", probability_correct.max())
+# print("Mean probability:", probability_correct.mean())
+
+# print("Probability percentiles:")
+# print(np.percentile(
+#     probability_correct,
+#     [0, 10, 25, 50, 75, 90, 100]
+# ))
+
+# print("Predictions >= 0.5:",
+#       np.sum(probability_correct >= 0.5))
+
+
+# from sklearn.metrics import roc_auc_score, average_precision_score
+# from sklearn.metrics import brier_score_loss
+# import numpy as np
+
+# print("Training correctness rate:", y_train.mean())
+# print("Testing correctness rate:", y_test.mean())
+
+# print("ROC-AUC:",
+#       roc_auc_score(y_test, probability_correct))
+
+# print("Average Precision:",
+#       average_precision_score(y_test, probability_correct))
+
+# baseline_probability = y_train.mean()
+
+# baseline_brier = brier_score_loss(
+#     y_test,
+#     np.full(len(y_test), baseline_probability)
+# )
+
+# print("Baseline Brier:", baseline_brier)
+# print("Model Brier:", brier)
+
+
+# Training correctness rate: 0.3624
+# Testing correctness rate: 0.403
+# ROC-AUC: 0.5062721381930331
+# Average Precision: 0.3994095996343594
+# Baseline Brier: 0.24223935999999993
+# Model Brier: 0.24263873744472425
+# Model classes: [0 1]
+# Minimum probability: 0.281557714580163
+# Maximum probability: 0.4946086619165869
+# Mean probability: 0.36791589496713334
+# Probability percentiles:
+# [0.28155771 0.31923941 0.3440145  0.36694159 0.39411545 0.40971849
+#  0.49460866]
+# Predictions >= 0.5: 0
+# Acc:  0.597
+# Brier:  0.24263873744472425
 # Confusion Matrix:
-# [[1197  374]
-#  [ 227  702]]
+# [[2985    0]
+#  [2015    0]]
 # Classification Report:
 #               precision    recall  f1-score   support
 #            0       0.84      0.76      0.80      1571
@@ -225,34 +310,3 @@ probability_correct = probabilities[:, 1]
 #Calibration using a sigmoid or isotonic method does not change scores.
 #mean is nearly the same, negigible difference.
 #Regularisation via 5-fold Cross validation does not improve accuracy.
-
-#AUDTING FEATURES
-# %%
-history = data.sort_values(
-    ["studentId", "startTime"]
-)
-student = history["studentId"].iloc[0]
-student_history = history[history["studentId"]==student]
-
-
-columns = [
-    "studentId",
-    "problemId",
-    "startTime",
-    "skill",
-    "correct",
-    "attemptCount",
-    "frPast5WrongCount",
-    "Ln-1"
-]
-
-full_history = pd.read_csv(
-    "/home/rafane73/Downloads/Machine Learning/ASSISTments.csv",
-    usecols=columns
-)
-
-student_history = full_history[
-    full_history["studentId"] == student
-].sort_values("startTime")
-
-print(student_history.head(30).to_string(index=False))
